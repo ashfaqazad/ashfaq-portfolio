@@ -12,6 +12,7 @@ export default function Contact() {
   const [visible, setVisible] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [formError, setFormError] = useState("");
 
   useEffect(() => {
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold: 0.1 });
@@ -20,7 +21,15 @@ export default function Contact() {
   }, []);
 
   const send = async () => {
-    if (!form.name || !form.email || !form.message) return;
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setFormError("Please fill in your name, email and message.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      setFormError("Please enter a valid email address (e.g. name@example.com).");
+      return;
+    }
+    setFormError("");
     setStatus("sending");
     try {
       const r = await fetch("https://formsubmit.co/ajax/ashfaqahmedazad@gmail.com", {
@@ -118,18 +127,21 @@ export default function Contact() {
               <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text)", marginBottom: 24 }}>Send a Message ✉️</h3>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
-                <input type="text" placeholder="Your Full Name" value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })} style={inp}
+                <label htmlFor="contact-name" className="sr-only">Your full name</label>
+                <input id="contact-name" name="name" type="text" autoComplete="name" required placeholder="Your Full Name" value={form.name}
+                  onChange={e => { setForm({ ...form, name: e.target.value }); setFormError(""); }} style={inp}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
                   onBlur={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.22)"; (e.target as HTMLElement).style.boxShadow = "none"; }} />
 
-                <input type="email" placeholder="Your Email Address" value={form.email}
-                  onChange={e => setForm({ ...form, email: e.target.value })} style={inp}
+                <label htmlFor="contact-email" className="sr-only">Your email address</label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" required placeholder="Your Email Address" value={form.email}
+                  onChange={e => { setForm({ ...form, email: e.target.value }); setFormError(""); }} style={inp}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
                   onBlur={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.22)"; (e.target as HTMLElement).style.boxShadow = "none"; }} />
 
-                <textarea placeholder="Your Message..." rows={5} value={form.message}
-                  onChange={e => setForm({ ...form, message: e.target.value })}
+                <label htmlFor="contact-message" className="sr-only">Your message</label>
+                <textarea id="contact-message" name="message" required placeholder="Your Message..." rows={5} value={form.message}
+                  onChange={e => { setForm({ ...form, message: e.target.value }); setFormError(""); }}
                   style={{ ...inp, resize: "vertical", minHeight: 130 }}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
                   onBlur={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.22)"; (e.target as HTMLElement).style.boxShadow = "none"; }} />
@@ -153,6 +165,9 @@ export default function Contact() {
                     : status === "sent" ? "✓ Message Sent Successfully!"
                     : "⚠ Error — Try Again"}
                 </button>
+                {formError && (
+                  <p role="alert" style={{ color: "#F87171", fontSize: "0.84rem", margin: 0 }}>{formError}</p>
+                )}
               </div>
             </div>
           </div>

@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AshfaqDev: Portfolio of Ashfaque Ahmed
 
-## Getting Started
+Personal portfolio of **Ashfaque Ahmed Bhutto**, a full-stack developer who builds web apps, SaaS tools and AI agents.
 
-First, run the development server:
+**Live:** https://ashfaqdev.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What's on the site
+
+One page with these sections:
+
+- **Hero**: intro, rotating role titles, quick stats and a CV download
+- **About**: short bio and highlights
+- **Skills**: frontend, backend and tools
+- **Services**: UI/UX, web development, API integration, AI agents
+- **Projects**: 13 projects with an All / Full-Stack / Front-End filter and a detail popup. Highlights include PDF Linx, ConvertLinx and three AI agent demos.
+- **Testimonials**: client reviews
+- **Contact**: contact form (sent through [FormSubmit](https://formsubmit.co)), plus email, LinkedIn and WhatsApp links
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript
+- Tailwind CSS v4 and inline / styled-jsx styles
+- GSAP and Framer Motion for animations
+- `next/image` for optimized images, `next/font` for the Plus Jakarta Sans font
+- Deployed on [Vercel](https://vercel.com)
+
+## Project structure
+
+```
+app/
+  layout.tsx            # fonts, SEO metadata (title, Open Graph, Twitter, canonical)
+  page.tsx              # puts the sections together, Person JSON-LD for Google
+  opengraph-image.tsx   # generated 1200x630 share card (also used for Twitter)
+  robots.ts, sitemap.ts # robots.txt and sitemap.xml
+  globals.css           # colors, base styles, reduced-motion support
+components/             # one file per section (Hero, About, Projects, ...)
+lib/site.ts             # the site's public URL
+public/CV.pdf           # downloadable CV
+public/Images/          # project screenshots and profile photo (WebP/JPG)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node.js 20 or newer.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Then open http://localhost:3000.
 
-To learn more about Next.js, take a look at the following resources:
+Other commands:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # ESLint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Configuration
 
-## Deploy on Vercel
+| Variable | What it does |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Public URL used for canonical links, the sitemap and share previews. Defaults to `https://ashfaqdev.vercel.app`. Set it when moving to a custom domain. |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Editing content
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Projects:** edit the `projects` array at the top of `components/Projects.tsx`. Put screenshots in `public/Images/`, preferably as WebP under ~200 KB.
+- **Testimonials:** edit the `testimonials` array in `components/Testimonials.tsx`.
+- **Contact details:** `components/Contact.tsx` and `components/Footer.tsx`.
+- **Hero stats:** the `stats` array in `components/Hero.tsx`.
+
+## Deployment
+
+Every push to `main` deploys to production on Vercel automatically. Other branches get preview deployments.

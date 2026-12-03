@@ -70,7 +70,7 @@ const projects: Project[] = [
     category: 'Full-Stack',
     desc: 'Full-stack ecommerce platform built entirely with Next.js. Uses the App Router with API routes and server-side rendering for performance, Material-UI for a polished interface, MongoDB for product/order data, and dynamic product showcases with interactive carousels for a seamless shopping experience.',
     stack: ['Next.js', 'MongoDB', 'MUI', 'Context API', 'JWT'],
-    image: '/Images/EcomHub.png',
+    image: '/Images/EcomHub.webp',
     live: 'https://ecommercehub-tau.vercel.app/',
   },
   {
@@ -78,7 +78,7 @@ const projects: Project[] = [
     category: 'Full-Stack',
     desc: 'Full-stack responsive Admin Dashboard built with Next.js for managing freelance service data — users, orders, products, and analytics all in one place. Protected via JWT authentication with role-based access control, giving different permission levels for admins and staff, wrapped in a clean, modern UI.',
     stack: ['Next.js', 'MongoDB', 'JWT Auth', 'MUI'],
-    image: '/Images/Dashpage.png',
+    image: '/Images/Dashpage.webp',
     live: 'https://admin-panel-jade-seven.vercel.app/',
   },
   {
@@ -86,7 +86,7 @@ const projects: Project[] = [
     category: 'Full-Stack',
     desc: 'Full-stack car trading platform enabling users to browse and purchase vehicles imported from Japan. Features dynamic, filterable car listings managed through Strapi CMS with a PostgreSQL database, direct WhatsApp integration for instant buyer-seller communication, and a fully responsive UI across devices.',
     stack: ['React', 'Strapi', 'PostgreSQL', 'Tailwind CSS'],
-    image: '/Images/hudatrading.jpg',
+    image: '/Images/hudatrading.webp',
     live: 'https://www.hudatradingjapanltd.com/en',
   },
   {
@@ -102,7 +102,7 @@ const projects: Project[] = [
     category: 'Front-End',
     desc: 'A modern, responsive freelance services portfolio built with Next.js. Showcases my expertise and service offerings with smooth GSAP scroll effects and engaging transitions, designed specifically to attract and convert potential clients browsing the site.',
     stack: ['Next.js', 'GSAP', 'Tailwind CSS'],
-    image: '/Images/AzadDevImg.png',
+    image: '/Images/AzadDevImg.webp',
     live: 'https://azad-dev-x9xh.vercel.app/',
   },
   {
@@ -110,7 +110,7 @@ const projects: Project[] = [
     category: 'Front-End',
     desc: 'A WordPress project built with a custom template, fully responsive design, and on-page SEO optimization. Includes a blog section, interactive contact forms, and plugin integrations, showcasing hands-on WordPress theme customization and performance optimization expertise.',
     stack: ['WordPress', 'Theme Customization', 'Plugin Integration'],
-    image: '/Images/bedari1.PNG',
+    image: '/Images/bedari1.webp',
     live: 'https://www.bedarimillat.com',
   },
   {
@@ -118,7 +118,7 @@ const projects: Project[] = [
     category: 'Full-Stack',
     desc: 'Full-stack food ordering app with a React.js frontend and Lenis-powered smooth scrolling for a polished browsing feel. Backend built with Node.js and Express.js, MongoDB for data storage, JWT authentication, and SwiperJS product carousels for an engaging, app-like ordering experience.',
     stack: ['React.js', 'Express.js', 'MongoDB', 'MUI', 'JWT'],
-    image: '/Images/fastfood.png',
+    image: '/Images/fastfood.webp',
     live: null,
   },
 ];
