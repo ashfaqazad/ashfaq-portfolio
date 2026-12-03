@@ -85,7 +85,7 @@ export default function Navbar() {
                 borderRadius: 10, padding: "8px 17px", cursor: "pointer",
                 color: active === s ? "#BF5AF2" : "rgba(248,244,255,0.55)",
                 fontSize: "0.87rem", fontWeight: 600, textTransform: "capitalize",
-                fontFamily: "'Plus Jakarta Sans', sans-serif", transition: "all 0.2s",
+                fontFamily: "var(--font-jakarta), sans-serif", transition: "all 0.2s",
               }}
                 onMouseEnter={e => { if (active !== s) (e.currentTarget as HTMLElement).style.color = "#F8F4FF"; }}
                 onMouseLeave={e => { if (active !== s) (e.currentTarget as HTMLElement).style.color = "rgba(248,244,255,0.55)"; }}>
@@ -98,7 +98,7 @@ export default function Navbar() {
           <a href="/CV.pdf" target="_blank" rel="noopener noreferrer" className="nav-cta" style={{
             padding: "10px 22px", borderRadius: 12,
             background: "linear-gradient(135deg, #9B5DE5, #F15BB5)",
-            color: "#fff", fontFamily: "'Plus Jakarta Sans', sans-serif",
+            color: "#fff", fontFamily: "var(--font-jakarta), sans-serif",
             fontWeight: 700, fontSize: "0.87rem", textDecoration: "none",
             boxShadow: "0 4px 18px rgba(155,93,229,0.35)",
             transition: "transform 0.2s, box-shadow 0.2s",
@@ -153,7 +153,7 @@ export default function Navbar() {
               backgroundImage: active === s ? "linear-gradient(135deg, #9B5DE5, #F15BB5)" : "none",
               WebkitBackgroundClip: active === s ? "text" : undefined,
               backgroundClip: active === s ? "text" : undefined,
-              fontFamily: "'Plus Jakarta Sans', sans-serif", padding: "10px 0",
+              fontFamily: "var(--font-jakarta), sans-serif", padding: "10px 0",
               transition: "opacity 0.2s",
               opacity: menuOpen ? 1 : 0,
               transform: menuOpen ? "translateY(0)" : "translateY(10px)",
@@ -171,7 +171,7 @@ export default function Navbar() {
           marginTop: 26, padding: "13px 36px", borderRadius: 14,
           background: "linear-gradient(135deg, #9B5DE5, #F15BB5)",
           color: "#fff", fontWeight: 700, fontSize: "0.92rem", textDecoration: "none",
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontFamily: "var(--font-jakarta), sans-serif",
           boxShadow: "0 8px 28px rgba(155,93,229,0.35)",
           position: "relative", zIndex: 1,
         }}>

@@ -86,7 +86,7 @@ export default function Services() {
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${s.color}, transparent)`, opacity: open === i ? 1 : 0.5, transition: "opacity 0.3s" }} />
 
               {/* Number tag */}
-              <div style={{ position: "absolute", top: 24, right: 24, fontSize: "1.8rem", fontWeight: 800, color: `${s.color}30`, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.num}</div>
+              <div style={{ position: "absolute", top: 24, right: 24, fontSize: "1.8rem", fontWeight: 800, color: `${s.color}30`, fontFamily: "var(--font-jakarta), sans-serif" }}>{s.num}</div>
 
               {/* Icon */}
               <div style={{ width: 58, height: 58, borderRadius: 17, background: `${s.color}18`, border: `1px solid ${s.color}35`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.7rem", marginBottom: 20 }}>

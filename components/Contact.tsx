@@ -36,8 +36,8 @@ export default function Contact() {
   const inp: React.CSSProperties = {
     width: "100%", padding: "13px 17px", borderRadius: 13,
     background: "rgba(255,255,255,0.04)", border: "1px solid rgba(155,93,229,0.22)",
-    color: "var(--light-text)", fontSize: "0.93rem",
-    fontFamily: "'Plus Jakarta Sans', sans-serif",
+    color: "var(--text)", fontSize: "0.93rem",
+    fontFamily: "var(--font-jakarta), sans-serif",
     outline: "none", transition: "border-color 0.2s, box-shadow 0.2s",
   };
 
@@ -76,7 +76,7 @@ export default function Contact() {
 
           {/* Left info */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateX(-32px)", transition: "all 0.75s ease" }}>
-            <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--light-text)", marginBottom: 22 }}>Contact Information</h3>
+            <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text)", marginBottom: 22 }}>Contact Information</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 13, marginBottom: 32 }}>
               {contactInfo.map((c, i) => (
                 <a key={i} href={c.href} target="_blank" rel="noopener noreferrer" style={{
@@ -115,7 +115,7 @@ export default function Contact() {
           {/* Right form */}
           <div style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateX(32px)", transition: "all 0.75s ease 0.16s" }}>
             <div style={{ padding: "36px 30px", borderRadius: 24, background: "rgba(255,255,255,0.035)", border: "1px solid rgba(155,93,229,0.2)", backdropFilter: "blur(18px)", boxShadow: "0 24px 64px rgba(0,0,0,0.3)" }}>
-              <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--light-text)", marginBottom: 24 }}>Send a Message ✉️</h3>
+              <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text)", marginBottom: 24 }}>Send a Message ✉️</h3>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
                 <input type="text" placeholder="Your Full Name" value={form.name}
@@ -142,7 +142,7 @@ export default function Contact() {
                     ? "linear-gradient(135deg, #EF4444, #DC2626)"
                     : "linear-gradient(135deg, #9B5DE5, #F15BB5)",
                   color: "#fff", fontWeight: 800, fontSize: "0.95rem",
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: "var(--font-jakarta), sans-serif",
                   boxShadow: "0 6px 28px rgba(155,93,229,0.35)",
                   transition: "all 0.25s", opacity: status === "sending" ? 0.75 : 1,
                 }}

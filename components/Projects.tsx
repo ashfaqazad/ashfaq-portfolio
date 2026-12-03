@@ -1,6 +1,6 @@
 // Projects.tsx
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 interface Project {
@@ -130,6 +130,16 @@ export default function Projects() {
   const [active, setActive] = useState<Category>('All');
   const [modal, setModal] = useState<Project | null>(null);
 
+  // Close the project popup with the Escape key
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModal(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal]);
+
   const filtered = active === 'All' ? projects : projects.filter((p) => p.category === active);
 
   return (
@@ -166,7 +176,21 @@ export default function Projects() {
 
         <div className="grid">
           {filtered.map((p, i) => (
-            <div key={i} className="card" onClick={() => setModal(p)}>
+            <div
+              key={i}
+              className="card"
+              role="button"
+              tabIndex={0}
+              aria-label={`View details: ${p.title}`}
+              onClick={() => setModal(p)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setModal(p);
+                }
+              }}
+            >
               <div className="imgWrap">
                 <Image
                   src={p.image}
@@ -222,8 +246,14 @@ export default function Projects() {
 
       {modal && (
         <div className="overlay" onClick={() => setModal(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <button className="closeBtn" onClick={() => setModal(null)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal.title}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button className="closeBtn" aria-label="Close" autoFocus onClick={() => setModal(null)}>
               ✕
             </button>
             <div className="modalImgWrap">
@@ -310,7 +340,7 @@ export default function Projects() {
           text-transform: uppercase;
           color: #bf5af2;
           font-weight: 700;
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
         }
         .headBar {
           width: 90px;
@@ -323,7 +353,7 @@ export default function Projects() {
           font-size: clamp(1.8rem, 4vw, 3rem);
           font-weight: 800;
           color: var(--text);
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
         }
         .headGrad {
           background: linear-gradient(135deg, #9b5de5, #f15bb5);
@@ -336,7 +366,7 @@ export default function Projects() {
           margin: 12px auto 0;
           max-width: 420px;
           line-height: 1.8;
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
         }
         .filters {
           display: flex;
@@ -349,7 +379,7 @@ export default function Projects() {
           background: rgba(255, 255, 255, 0.035);
           border: 1px solid rgba(155, 93, 229, 0.22);
           color: #9ca3af;
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-weight: 700;
           font-size: 11px;
           letter-spacing: 1.5px;
@@ -421,7 +451,7 @@ export default function Projects() {
           opacity: 1;
         }
         .viewBtn {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-weight: 700;
           font-size: 11px;
           letter-spacing: 1.5px;
@@ -444,7 +474,7 @@ export default function Projects() {
           margin-bottom: 14px;
         }
         .catTag {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-size: 10px;
           font-weight: 700;
           letter-spacing: 1.5px;
@@ -453,13 +483,23 @@ export default function Projects() {
         }
         .liveLink,
         .liveBtn {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-weight: 700;
           font-size: 10.5px;
           letter-spacing: 0.5px;
           color: #f15bb5;
           text-transform: uppercase;
           transition: color 0.3s;
+        }
+        .liveLink {
+          /* bigger tap area on touch screens without changing the look */
+          display: inline-block;
+          padding: 12px 0 12px 16px;
+          margin: -12px 0 -12px -16px;
+        }
+        .card:focus-visible {
+          outline: 2px solid #9b5de5;
+          outline-offset: 3px;
         }
         .liveLink:hover,
         .liveBtn:hover {
@@ -481,7 +521,7 @@ export default function Projects() {
           color: #fff;
         }
         .cardTitle {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-weight: 800;
           font-size: 16px;
           letter-spacing: 0.2px;
@@ -489,7 +529,7 @@ export default function Projects() {
           margin-bottom: 10px;
         }
         .cardDesc {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-size: 14px;
           color: #9ca3af;
           line-height: 1.75;
@@ -503,7 +543,7 @@ export default function Projects() {
           gap: 8px;
         }
         .techPill {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-size: 9.5px;
           font-weight: 600;
           letter-spacing: 0.5px;
@@ -584,7 +624,7 @@ export default function Projects() {
           padding: 22px 24px 26px;
         }
         .modalTitle {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-weight: 800;
           font-size: 19px;
           letter-spacing: 0.2px;
@@ -592,7 +632,7 @@ export default function Projects() {
           margin: 8px 0 10px;
         }
         .modalDesc {
-          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-jakarta), sans-serif;
           font-size: 13px;
           color: #9ca3af;
           line-height: 1.75;

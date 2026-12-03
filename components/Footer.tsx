@@ -66,7 +66,7 @@ export default function Footer() {
                   background: "none", border: "none", cursor: "pointer",
                   color: "rgba(248,244,255,0.45)", fontSize: "0.9rem", fontWeight: 500,
                   textAlign: "left", padding: 0, textTransform: "capitalize",
-                  transition: "color 0.2s", fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  transition: "color 0.2s", fontFamily: "var(--font-jakarta), sans-serif",
                 }}
                   onMouseEnter={e => { (e.target as HTMLElement).style.color = "#BF5AF2"; }}
                   onMouseLeave={e => { (e.target as HTMLElement).style.color = "rgba(248,244,255,0.45)"; }}>

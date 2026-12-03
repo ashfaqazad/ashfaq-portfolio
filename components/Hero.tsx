@@ -5,7 +5,7 @@ import { Icon } from "@iconify/react";
 const roles = ["Full Stack Developer", "React & Next.js Expert", "MERN Stack Builder", "UI/UX Enthusiast"];
 const stats = [
   { n: 3, label: "Years Experience" },
-  { n: 10, label: "Projects Shipped" },
+  { n: 13, label: "Projects Shipped" },
   { n: 7, label: "Technologies" },
 ];
 
@@ -58,7 +58,6 @@ export default function Hero() {
             <h1
               className="hero-h1"
               style={{
-                fontFamily: "var(--font-instrument-serif), serif",
                 fontSize: "clamp(2.5rem, 5vw, 3.5rem)",
                 fontWeight: 400,
                 lineHeight: 0.95,
@@ -119,7 +118,7 @@ export default function Hero() {
                 background: "rgba(155,93,229,0.07)", border: "1px solid rgba(155,93,229,0.32)",
                 color: "#BF5AF2", fontWeight: 700, fontSize: "0.93rem",
                 transition: "all 0.22s", backdropFilter: "blur(8px)",
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "var(--font-jakarta), sans-serif",
               }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(155,93,229,0.16)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(155,93,229,0.07)"; (e.currentTarget as HTMLElement).style.transform = "none"; }}>

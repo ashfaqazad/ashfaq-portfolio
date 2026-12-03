@@ -148,7 +148,7 @@ export default function About() {
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "none"; (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 14px rgba(0,0,0,0.2)"; (e.currentTarget as HTMLElement).style.borderColor = "rgba(155,93,229,0.18)"; }}>
                   <span style={{ fontSize: "1.4rem" }}>{h.icon}</span>
                   <div>
-                    <div style={{ fontSize: "0.87rem", fontWeight: 700, color: "var(--light-text)" }}>{h.label}</div>
+                    <div style={{ fontSize: "0.87rem", fontWeight: 700, color: "var(--text)" }}>{h.label}</div>
                     <div style={{ fontSize: "0.74rem", color: "#BF5AF2", marginTop: 1 }}>{h.desc}</div>
                   </div>
                 </div>
