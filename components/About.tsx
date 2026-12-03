@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const highlights = [
   { icon: "🎯", label: "Self-Taught", desc: "Passionate & driven learner" },
@@ -85,7 +86,8 @@ export default function About() {
               }} />
 
               <div className="photo-layer" style={{ position: "relative", zIndex: 2, width: 320, height: 390, borderRadius: 24, overflow: "hidden" }}>
-                <img src="/Images/image.jpg" alt="Ashfaque Ahmed"
+                <Image src="/Images/image.jpg" alt="Ashfaque Ahmed"
+                  width={320} height={390} sizes="320px"
                   className="photo-img"
                   style={{ width: 320, height: 390, objectFit: "cover", objectPosition: "top center", display: "block", filter: "contrast(1.04) saturate(0.92)" }} />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "35%", background: "linear-gradient(to top, rgba(7,5,15,0.55), transparent)" }} />
