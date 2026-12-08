@@ -28,18 +28,24 @@ function formatTranscript(t: ChatMessage[]) {
   return t.map(m => `${m.role === "user" ? "Visitor" : "Bot"}: ${m.content}`).join("\n\n");
 }
 
-/** Emails the lead to Ashfaque, or saves it locally if SMTP isn't configured or fails. Never throws. */
-export async function handleLead(lead: Lead): Promise<void> {
+/**
+ * Emails the lead to Ashfaque, or saves it locally if SMTP isn't configured or fails.
+ * Returns true only if the email was sent. Never throws.
+ */
+export async function handleLead(lead: Lead): Promise<boolean> {
   if (smtpConfigured()) {
     try {
       await emailLead(lead);
       console.info(`[chat] lead emailed: ${lead.name}`);
-      return;
+      return true;
     } catch (err) {
       console.error("[chat] lead email failed, saving locally instead:", (err as Error).message);
     }
+  } else {
+    console.warn("[chat] SMTP not configured (SMTP_HOST/SMTP_USER/SMTP_PASS), lead not emailed");
   }
   await saveLead(lead);
+  return false;
 }
 
 async function emailLead(lead: Lead) {

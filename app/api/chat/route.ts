@@ -36,10 +36,6 @@ function clientIp(req: Request): string {
   );
 }
 
-// Contacts already turned into leads, so one visitor isn't emailed twice.
-// A tagged lead (with the visitor's name) may follow an untagged fallback one.
-const notifiedContacts = new Map<string, "tag" | "fallback">();
-
 function json(body: unknown, status: number) {
   return Response.json(body, { status });
 }
@@ -47,7 +43,7 @@ function json(body: unknown, status: number) {
 /** Validates the request body and returns the last HISTORY_LIMIT messages. */
 function parseMessages(body: unknown): ChatMessage[] | string {
   const raw = (body as { messages?: unknown })?.messages;
-  if (!Array.isArray(raw) || raw.length === 0) return "Message khali hai.";
+  if (!Array.isArray(raw) || raw.length === 0) return "Please type a message.";
 
   const msgs: ChatMessage[] = raw
     .filter(
@@ -60,9 +56,9 @@ function parseMessages(body: unknown): ChatMessage[] | string {
     .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
 
   const last = msgs[msgs.length - 1];
-  if (!last || last.role !== "user") return "Message khali hai.";
+  if (!last || last.role !== "user") return "Please type a message.";
   if (last.content.length > MAX_MESSAGE_LENGTH)
-    return `Message bohot lamba hai. Please ${MAX_MESSAGE_LENGTH} characters se kam likhein.`;
+    return `Your message is too long. Please keep it under ${MAX_MESSAGE_LENGTH} characters.`;
   return msgs;
 }
 
@@ -71,7 +67,7 @@ export async function POST(req: Request) {
 
   if (rateLimited(ip)) {
     return json(
-      { error: "Aap ne bohot zyada messages bhej diye hain. Please 10 minute baad dobara koshish karein, ya mujhe email/WhatsApp karein." },
+      { error: "You've sent too many messages. Please try again in 10 minutes, or contact me by email or WhatsApp." },
       429,
     );
   }
@@ -86,9 +82,11 @@ export async function POST(req: Request) {
   const history = parseMessages(body);
   if (typeof history === "string") return json({ error: history }, 400);
 
+  const systemPrompt = SYSTEM_PROMPT + languageHint(history[history.length - 1].content);
+
   let chunks: AsyncGenerator<string>;
   try {
-    chunks = await streamChat([{ role: "system", content: SYSTEM_PROMPT }, ...history]);
+    chunks = await streamChat([{ role: "system", content: systemPrompt }, ...history]);
   } catch (err) {
     console.error("[chat] LLM error:", (err as Error).message);
     return json({ error: BUSY_MESSAGE }, 503);
@@ -97,43 +95,96 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      let full = "";       // everything the model said, including any lead tag
-      let pending = "";    // text held back in case it's the start of the tag
-      let inTag = false;
-      let sentAny = false;
+      let shown = "";       // what the visitor actually saw
+      let pending = "";     // text not yet shown (may hold part of a lead tag)
+      let tagHandled = false;
+      // "start": waiting to see if the reply opens with a lead tag
+      // "text":  streaming normally   "tail": collecting a tag found mid-reply
+      // "drop":  lead failed, the model's own wording is discarded
+      type Mode = "start" | "text" | "tail" | "drop";
+      let mode = "start" as Mode;
       const emit = (s: string) => {
         if (!s) return;
-        sentAny = true;
+        shown += s;
         controller.enqueue(encoder.encode(s));
+      };
+
+      // Sends the lead; returns true only if it reached Ashfaque by email.
+      const deliver = async (tagText: string) => {
+        tagHandled = true;
+        const lead = parseLeadTag(tagText);
+        if (!lead) return false;
+        return captureLead(lead, history, shown, ip);
+      };
+
+      const flushText = () => {
+        if (!shown) pending = pending.trimStart();
+        const idx = pending.indexOf(LEAD_OPEN);
+        if (idx !== -1) {
+          emit(pending.slice(0, idx).trimEnd());
+          pending = pending.slice(idx);
+          mode = "tail";
+          return;
+        }
+        // Hold back a trailing piece that could be the beginning of "[[LEAD]]".
+        let keep = 0;
+        for (let k = Math.min(pending.length, LEAD_OPEN.length - 1); k > 0; k--) {
+          if (LEAD_OPEN.startsWith(pending.slice(-k))) { keep = k; break; }
+        }
+        emit(pending.slice(0, pending.length - keep));
+        pending = pending.slice(pending.length - keep);
       };
 
       try {
         for await (const chunk of chunks) {
-          full += chunk;
-          if (inTag) continue;
+          if (mode === "drop") continue;
           pending += chunk;
-          const idx = pending.indexOf(LEAD_OPEN);
-          if (idx !== -1) {
-            emit(pending.slice(0, idx).trimEnd());
-            inTag = true;
-            continue;
+
+          if (mode === "start") {
+            const head = pending.trimStart();
+            if (head.startsWith(LEAD_OPEN)) {
+              const end = head.indexOf(LEAD_CLOSE);
+              if (end === -1) continue; // wait for the whole tag
+              // Lead is complete before any words were shown: email it first,
+              // then let the model's reply through only if the email worked.
+              const ok = await deliver(head.slice(0, end + LEAD_CLOSE.length));
+              if (!ok) { emit(leadFailedMessage(head)); mode = "drop"; continue; }
+              pending = head.slice(end + LEAD_CLOSE.length).trimStart();
+              mode = "text";
+            } else if (LEAD_OPEN.startsWith(head)) {
+              continue; // could still become a tag
+            } else {
+              mode = "text";
+            }
           }
-          // Hold back a trailing piece that could be the beginning of "[[LEAD]]".
-          let keep = 0;
-          for (let k = Math.min(pending.length, LEAD_OPEN.length - 1); k > 0; k--) {
-            if (LEAD_OPEN.startsWith(pending.slice(-k))) { keep = k; break; }
-          }
-          emit(pending.slice(0, pending.length - keep));
-          pending = pending.slice(pending.length - keep);
+          if ((mode as Mode) === "text") flushText();
         }
-        if (!inTag) emit(pending);
-        if (!sentAny) emit(BUSY_MESSAGE);
+
+        const finalMode = mode as Mode; // flushText() may have changed it
+        if (finalMode === "start" || finalMode === "text") {
+          const rest = pending.trimStart().startsWith(LEAD_OPEN) ? pending.trimStart() : pending;
+          if (rest.startsWith(LEAD_OPEN)) {
+            if (!(await deliver(rest))) emit(leadFailedMessage(rest));
+            else if (!shown) emit("Thank you! Ashfaque will get in touch with you soon.");
+          } else emit(rest);
+        } else if (finalMode === "tail") {
+          // Tag came after the reply text: the visitor may already have read
+          // "Ashfaque will contact you", so correct that if the email failed.
+          if (!(await deliver(pending)))
+            emit((shown.endsWith("\n") ? "\n" : "\n\n") + leadFailedMessage(pending));
+        }
+        if (!shown) emit(BUSY_MESSAGE);
       } catch (err) {
         console.error("[chat] stream error:", (err as Error).message);
-        if (!sentAny) emit(BUSY_MESSAGE);
+        if (!shown) emit(BUSY_MESSAGE);
       }
 
-      await captureLead(full, history, ip);
+      // Fallback: the visitor typed an email/number but the model didn't tag it.
+      // Recorded for Ashfaque only; the reply is not changed.
+      if (!tagHandled) {
+        const contact = findContact(history[history.length - 1].content);
+        if (contact) await captureLead({ name: "", contact, need: "" }, history, shown, ip);
+      }
       controller.close();
     },
   });
@@ -147,46 +198,60 @@ export async function POST(req: Request) {
   });
 }
 
-/** Turns the model's hidden lead tag (or a contact in the visitor's message) into a lead. */
-async function captureLead(reply: string, history: ChatMessage[], ip: string) {
-  let name = "";
-  let contact = "";
-  let need = "";
+/** Tells the model which script the visitor's latest message uses. */
+function languageHint(text: string): string {
+  const urduScript = /[؀-ۿ]/.test(text);
+  return urduScript
+    ? "\n\n(The visitor's latest message is written in Urdu script, so reply in Urdu script.)"
+    : "\n\n(The visitor's latest message is written in English letters. Reply using English letters only, never Urdu script: in English if they wrote English, in Roman Urdu if they wrote Roman Urdu.)";
+}
 
-  const start = reply.indexOf(LEAD_OPEN);
-  if (start !== -1) {
-    const end = reply.indexOf(LEAD_CLOSE, start);
-    const raw = reply.slice(start + LEAD_OPEN.length, end === -1 ? undefined : end).trim();
-    try {
-      const data = JSON.parse(raw);
-      name = String(data.name ?? "").slice(0, 100);
-      contact = String(data.contact ?? "").slice(0, 100);
-      need = String(data.need ?? "").slice(0, 300);
-    } catch {
-      console.warn("[chat] could not parse lead tag");
-    }
+type TagLead = { name: string; contact: string; need: string };
+
+function parseLeadTag(text: string): TagLead | null {
+  const start = text.indexOf(LEAD_OPEN);
+  if (start === -1) return null;
+  const end = text.indexOf(LEAD_CLOSE, start);
+  const raw = text.slice(start + LEAD_OPEN.length, end === -1 ? undefined : end).trim();
+  try {
+    const data = JSON.parse(raw);
+    const lead = {
+      name: String(data.name ?? "").slice(0, 100).trim(),
+      contact: String(data.contact ?? "").slice(0, 100).trim(),
+      need: String(data.need ?? "").slice(0, 300).trim(),
+    };
+    return lead.contact ? lead : null;
+  } catch {
+    console.warn("[chat] could not parse lead tag");
+    return null;
   }
+}
 
-  // Fallback: the visitor typed an email/number even if the model didn't tag it.
-  if (!contact) {
-    const lastUser = history[history.length - 1].content;
-    contact = findContact(lastUser) ?? "";
-  }
-  if (!contact) return;
+/** Shown instead of "Ashfaque will contact you" when the lead email didn't go through. */
+function leadFailedMessage(tagText: string): string {
+  const name = parseLeadTag(tagText)?.name;
+  return `Thank you${name ? `, ${name}` : ""}! I couldn't pass your details to Ashfaque automatically right now, so please message him directly on WhatsApp (+92 333 2758958) or email (ashfaqahmedazad@gmail.com).`;
+}
 
-  const key = contact.replace(/\s|-/g, "").toLowerCase();
-  const source = start !== -1 && name ? "tag" : "fallback";
-  const seen = notifiedContacts.get(key);
-  if (seen === "tag" || (seen === "fallback" && source === "fallback")) return;
-  notifiedContacts.set(key, source);
+// Contacts already emailed, so one visitor isn't emailed twice.
+// A tagged lead (with the visitor's name) may still follow a fallback one.
+const emailedContacts = new Map<string, "tag" | "fallback">();
 
-  const cleanReply = (start === -1 ? reply : reply.slice(0, start)).trim();
-  await handleLead({
-    name: name || "(not given, see conversation)",
-    contact,
-    need,
-    transcript: [...history, { role: "assistant", content: cleanReply }],
+/** Records a lead. Returns true only if it was emailed to Ashfaque. */
+async function captureLead(lead: TagLead, history: ChatMessage[], reply: string, ip: string) {
+  const key = lead.contact.replace(/[\s-]/g, "").toLowerCase();
+  const source = lead.name ? "tag" : "fallback";
+  const seen = emailedContacts.get(key);
+  if (seen === "tag" || (seen === "fallback" && source === "fallback")) return true;
+
+  const emailed = await handleLead({
+    name: lead.name || "(not given, see conversation)",
+    contact: lead.contact,
+    need: lead.need,
+    transcript: [...history, ...(reply.trim() ? [{ role: "assistant" as const, content: reply.trim() }] : [])],
     ip,
     at: new Date().toISOString(),
   });
+  if (emailed) emailedContacts.set(key, source);
+  return emailed;
 }

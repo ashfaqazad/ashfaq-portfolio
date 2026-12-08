@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const GREETING = "Assalam o Alaikum! Main Ashfaque ka AI assistant hoon. Aap kya jaanna chahte hain?";
+const GREETING = "Hi! I'm Ashfaque's AI assistant. What would you like to know about his work or services?";
 const MAX_LEN = 500;
 const FALLBACK_ERROR =
-  "Abhi chatbot busy hai, please mujhe email (ashfaqahmedazad@gmail.com) ya WhatsApp (+92 333 2758958) pe contact karein.";
+  "The chatbot is busy right now. Please contact me by email (ashfaqahmedazad@gmail.com) or WhatsApp (+92 333 2758958).";
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -145,7 +145,7 @@ export default function ChatWidget() {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Apna sawal likhein... / Type your question..."
+              placeholder="Type your question..."
               aria-label="Your message"
               className="chatw-input"
               style={tooLong ? { borderColor: "#EF4444" } : undefined}
@@ -160,7 +160,7 @@ export default function ChatWidget() {
             </button>
           </div>
           <div className="chatw-footnote" style={tooLong ? { color: "#F87171" } : undefined}>
-            {tooLong ? `Message ${MAX_LEN} characters se kam rakhein (${input.length}/${MAX_LEN})` : "AI replies can be imperfect · Enter to send"}
+            {tooLong ? `Please keep your message under ${MAX_LEN} characters (${input.length}/${MAX_LEN})` : "AI replies can be imperfect · Enter to send"}
           </div>
         </div>
       )}
