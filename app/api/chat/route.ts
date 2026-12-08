@@ -1,5 +1,6 @@
 import { streamChat, type ChatMessage } from "@/lib/llm";
 import { handleLead, findContact } from "@/lib/lead";
+import { createRateLimiter, clientIp } from "@/lib/rateLimit";
 import {
   SYSTEM_PROMPT, BUSY_MESSAGE, LEAD_OPEN, LEAD_CLOSE,
   MAX_MESSAGE_LENGTH, HISTORY_LIMIT, RATE_LIMIT,
@@ -8,33 +9,7 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-// ---- Rate limiting (in-memory, per server instance) ----
-// Good enough for a portfolio. On serverless hosts each instance has its own
-// memory, so for a strict global limit swap this for Redis/Upstash.
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter(t => now - t < RATE_LIMIT.windowMs);
-  if (recent.length >= RATE_LIMIT.max) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) {
-    for (const [k, v] of hits) if (v.every(t => now - t >= RATE_LIMIT.windowMs)) hits.delete(k);
-  }
-  return false;
-}
-
-function clientIp(req: Request): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+const rateLimited = createRateLimiter(RATE_LIMIT.max, RATE_LIMIT.windowMs);
 
 function json(body: unknown, status: number) {
   return Response.json(body, { status });

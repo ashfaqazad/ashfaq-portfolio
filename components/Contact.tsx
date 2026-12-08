@@ -7,11 +7,14 @@ const contactInfo = [
   { icon: "📱", label: "WhatsApp", value: "+92 333 2758958", href: "https://wa.me/923332758958", color: "#FFD166" },
 ];
 
+const FALLBACK_ERROR = "Sorry, your message couldn't be sent right now. Please email or WhatsApp me directly.";
+
 export default function Contact() {
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold: 0.1 });
@@ -20,17 +23,32 @@ export default function Contact() {
   }, []);
 
   const send = async () => {
-    if (!form.name || !form.email || !form.message) return;
+    if (status === "sending") return;
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setStatus("error");
+      setErrorMsg("Please fill in your name, email and message.");
+      return;
+    }
     setStatus("sending");
+    setErrorMsg("");
     try {
-      const r = await fetch("https://formsubmit.co/ajax/ashfaqahmedazad@gmail.com", {
+      const r = await fetch("/api/contact", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (r.ok) { setStatus("sent"); setForm({ name: "", email: "", message: "" }); }
-      else setStatus("error");
-    } catch { setStatus("error"); }
-    setTimeout(() => setStatus("idle"), 4500);
+      const data = await r.json().catch(() => null);
+      if (r.ok && data?.ok) {
+        setStatus("sent");
+        setForm({ name: "", email: "", message: "" });
+        setTimeout(() => setStatus(s => (s === "sent" ? "idle" : s)), 6000);
+      } else {
+        setStatus("error");
+        setErrorMsg(data?.error || FALLBACK_ERROR);
+      }
+    } catch {
+      setStatus("error");
+      setErrorMsg(FALLBACK_ERROR);
+    }
   };
 
   const inp: React.CSSProperties = {
@@ -118,17 +136,17 @@ export default function Contact() {
               <h3 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text)", marginBottom: 24 }}>Send a Message ✉️</h3>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
-                <input type="text" placeholder="Your Full Name" value={form.name}
+                <input type="text" placeholder="Your Full Name" value={form.name} maxLength={100} aria-label="Your full name"
                   onChange={e => setForm({ ...form, name: e.target.value })} style={inp}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
                   onBlur={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.22)"; (e.target as HTMLElement).style.boxShadow = "none"; }} />
 
-                <input type="email" placeholder="Your Email Address" value={form.email}
+                <input type="email" placeholder="Your Email Address" value={form.email} maxLength={200} aria-label="Your email address"
                   onChange={e => setForm({ ...form, email: e.target.value })} style={inp}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
                   onBlur={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.22)"; (e.target as HTMLElement).style.boxShadow = "none"; }} />
 
-                <textarea placeholder="Your Message..." rows={5} value={form.message}
+                <textarea placeholder="Your Message..." rows={5} value={form.message} maxLength={3000} aria-label="Your message"
                   onChange={e => setForm({ ...form, message: e.target.value })}
                   style={{ ...inp, resize: "vertical", minHeight: 130 }}
                   onFocus={e => { (e.target as HTMLElement).style.borderColor = "rgba(155,93,229,0.6)"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(155,93,229,0.13)"; }}
@@ -151,8 +169,25 @@ export default function Contact() {
                   {status === "idle" ? "Send Message ✉️"
                     : status === "sending" ? "Sending..."
                     : status === "sent" ? "✓ Message Sent Successfully!"
-                    : "⚠ Error — Try Again"}
+                    : "⚠ Not Sent — Try Again"}
                 </button>
+
+                <div role="status" aria-live="polite" style={{ fontSize: "0.86rem", lineHeight: 1.7 }}>
+                  {status === "sent" && (
+                    <p style={{ color: "#4ADE80" }}>Thanks! Your message has been sent. I&apos;ll reply to your email soon.</p>
+                  )}
+                  {status === "error" && errorMsg && (
+                    <div style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)" }}>
+                      <p style={{ color: "#FCA5A5" }}>{errorMsg}</p>
+                      <p style={{ marginTop: 6, color: "#9CA3AF" }}>
+                        Reach me directly:{" "}
+                        <a href="mailto:ashfaqahmedazad@gmail.com" style={{ color: "#BF5AF2", fontWeight: 700 }}>Email</a>
+                        {" · "}
+                        <a href="https://wa.me/923332758958" target="_blank" rel="noopener noreferrer" style={{ color: "#BF5AF2", fontWeight: 700 }}>WhatsApp</a>
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

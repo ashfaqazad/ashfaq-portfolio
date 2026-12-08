@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import nodemailer from "nodemailer";
+import { smtpConfigured, sendMailToOwner } from "./mailer";
 import type { ChatMessage } from "./llm";
 
 export type Lead = {
@@ -18,10 +18,6 @@ const PHONE_RE = /(?:\+?\d[\d\s-]{8,}\d)/;
 /** Deterministic fallback: does this text contain an email or phone number? */
 export function findContact(text: string): string | null {
   return text.match(EMAIL_RE)?.[0] ?? text.match(PHONE_RE)?.[0]?.trim() ?? null;
-}
-
-function smtpConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
 function formatTranscript(t: ChatMessage[]) {
@@ -49,19 +45,9 @@ export async function handleLead(lead: Lead): Promise<boolean> {
 }
 
 async function emailLead(lead: Lead) {
-  const port = Number(process.env.SMTP_PORT || 465);
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    connectionTimeout: 10_000,
-  });
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: process.env.LEAD_TO_EMAIL || process.env.SMTP_USER,
-    replyTo: EMAIL_RE.test(lead.contact) ? lead.contact : undefined,
+  await sendMailToOwner({
     subject: `New chatbot lead: ${lead.name}`,
+    replyTo: EMAIL_RE.test(lead.contact) ? lead.contact : undefined,
     text: [
       `Name: ${lead.name}`,
       `Contact: ${lead.contact}`,
