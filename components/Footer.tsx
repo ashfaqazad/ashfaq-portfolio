@@ -117,8 +117,8 @@ export default function Footer() {
         aria-label="Scroll to top"
         style={{
           position: "fixed",
-          bottom: 28,
-          right: 28,
+          bottom: 96, // sits above the chat widget button
+          right: 30,
           width: 46,
           height: 46,
           borderRadius: "50%",
