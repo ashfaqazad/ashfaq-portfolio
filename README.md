@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AshfaqDev Portfolio
 
-## Getting Started
+Personal portfolio of Ashfaque Azad, a full-stack developer (MERN + Python/FastAPI) who builds web apps, SaaS tools and AI agents.
 
-First, run the development server:
+🌐 **Live site:** https://ashfaqdev.vercel.app
+
+## Features
+
+**Responsive design** with animated sections (Framer Motion, GSAP).
+
+**Contact form** handled by its own `/api/contact` route.
+
+**Live AI chatbot** (Groq, with Ollama for local testing) that answers visitor questions and captures leads.
+
+**Lead emails** over SMTP, or saved locally when SMTP is not configured.
+
+## Tech Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, GSAP, Nodemailer
+
+## Run Locally
 
 ```bash
+git clone https://github.com/ashfaqazad/ashfaq-portfolio.git
+cd ashfaq-portfolio
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Set the chatbot and email options in `.env.local` (see `.env.example`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Contact
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Available for freelance work.
 
-## Learn More
+Portfolio: https://ashfaqdev.vercel.app
 
-To learn more about Next.js, take a look at the following resources:
+GitHub: https://github.com/ashfaqazad
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ConvertLinx: https://convertlinx.com
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+PDFLinx: https://pdflinx.com
